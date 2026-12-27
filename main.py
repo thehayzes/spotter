@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 FORMATS = ["mp3", "opus", "flac", "ogg", "m4a", "wav"]
 ITEM_TYPES = ["tracks", "artists", "albums"]
 APP_VERSION = "1.0.0"
-GITHUB_RELEASES_URL = "https://api.github.com/repos/thehayzes/yanktrackmachine/releases/latest"
+GITHUB_RELEASES_URL = "https://api.github.com/repos/thehayzes/spotter/releases/latest"
 
 
 def version_tuple(version):
@@ -35,14 +35,14 @@ class UpdateCheckWorker(QObject):
         try:
             request = urllib.request.Request(
                 GITHUB_RELEASES_URL,
-                headers={"User-Agent": "yanktrackmachine"},
+                headers={"User-Agent": "spotter"},
             )
             with urllib.request.urlopen(request, timeout=15) as response:
                 release = json.loads(response.read().decode("utf-8"))
             tag = str(release.get("tag_name") or "")
             asset_url = ""
             for asset in release.get("assets") or []:
-                if str(asset.get("name", "")).lower() == "yanktrackmachine.exe":
+                if str(asset.get("name", "")).lower() == "spotter.exe":
                     asset_url = str(asset.get("browser_download_url") or "")
                     break
             available = bool(asset_url and version_tuple(tag) > version_tuple(APP_VERSION))
@@ -64,14 +64,14 @@ class UpdateDownloadWorker(QObject):
             exe_dir = Path(sys.executable).parent
             with tempfile.NamedTemporaryFile(
                 dir=str(exe_dir),
-                prefix="yanktrackmachine-update-",
+                prefix="spotter-update-",
                 suffix=".exe",
                 delete=False,
             ) as temp_file:
                 temp_path = temp_file.name
             request = urllib.request.Request(
                 self.url,
-                headers={"User-Agent": "yanktrackmachine"},
+                headers={"User-Agent": "spotter"},
             )
             with urllib.request.urlopen(request, timeout=60) as response:
                 with open(temp_path, "wb") as output:
@@ -131,7 +131,7 @@ class DownloadWorker(QObject):
 class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("yanktrackmachine")
+        self.setWindowTitle("spotter")
         self.setMinimumWidth(520)
         self.worker_thread = None
 
@@ -195,7 +195,7 @@ class MainWindow(QWidget):
     def check_for_updates(self, force=False):
         if not getattr(sys, "frozen", False):
             return
-        check_file = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "yanktrackmachine" / "update-check.json"
+        check_file = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "spotter" / "update-check.json"
         if not force:
             try:
                 state = json.loads(check_file.read_text(encoding="utf-8"))
@@ -225,16 +225,16 @@ class MainWindow(QWidget):
             answer = QMessageBox.question(
                 self,
                 "Update available",
-                f"yanktrackmachine {tag} is available. Download and install it now?",
+                f"spotter {tag} is available. Download and install it now?",
             )
             if answer == QMessageBox.StandardButton.Yes:
                 self.download_update(url)
         elif tag:
-            self.log.appendPlainText(f"yanktrackmachine is up to date ({APP_VERSION}).")
+            self.log.appendPlainText(f"spotter is up to date ({APP_VERSION}).")
 
     def download_update(self, url):
         self.download_button.setEnabled(False)
-        self.log.appendPlainText("Downloading yanktrackmachine update...")
+        self.log.appendPlainText("Downloading spotter update...")
         self.update_download_worker = UpdateDownloadWorker(url)
         self.update_download_worker.finished.connect(self.update_download_finished)
         threading.Thread(target=self.update_download_worker.run, daemon=True).start()
@@ -247,7 +247,7 @@ class MainWindow(QWidget):
         answer = QMessageBox.question(
             self,
             "Install update",
-            "The update downloaded. Close yanktrackmachine and install it now?",
+            "The update downloaded. Close spotter and install it now?",
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.install_update(result)
@@ -255,7 +255,7 @@ class MainWindow(QWidget):
     def install_update(self, downloaded_path):
         exe = str(Path(sys.executable).resolve())
         temp = str(Path(downloaded_path).resolve())
-        script = str(Path(temp).with_name("yanktrackmachine-update.cmd"))
+        script = str(Path(temp).with_name("spotter-update.cmd"))
         backup = exe + ".old"
         script_content = (
             "@echo off\r\n"
