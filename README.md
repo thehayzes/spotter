@@ -1,6 +1,6 @@
 # Spotter
 
-A small PySide6 front end for spotDL.
+A PySide6 front end for spotDL.
 
 ## Run
 
