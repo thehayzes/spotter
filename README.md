@@ -1,4 +1,4 @@
-# yanktrackmachine
+# Spotter
 
 A small PySide6 front end for spotDL.
 
